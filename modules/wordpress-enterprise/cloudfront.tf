@@ -12,7 +12,7 @@ module "acm" {
 
 resource "aws_cloudfront_distribution" "this" {
   origin {
-    domain_name = var.public_alb_domain
+    domain_name = local.alb_domain
     origin_id   = "alb"
 
     custom_origin_config {
@@ -95,7 +95,7 @@ resource "aws_cloudfront_distribution" "this" {
     compress               = true
     viewer_protocol_policy = "redirect-to-https"
   }
-  price_class = var.cf_price_class
+  price_class = "PriceClass_100"
   tags        = var.tags
   restrictions {
     geo_restriction {
@@ -109,26 +109,13 @@ resource "aws_cloudfront_distribution" "this" {
     minimum_protocol_version = "TLSv1.1_2016"
   }
 
-  # By default, cloudfront caches error for five minutes. There can be situation when a developer has accidentally broken the website and you would not want to wait for five minutes for the error response to be cached.
-  # https://docs.aws.amazon.com/AmazonS3/latest/dev/CustomErrorDocSupport.html
-  custom_error_response {
-    error_code            = 400
-    error_caching_min_ttl = var.error_ttl
-  }
-
-  custom_error_response {
-    error_code            = 403
-    error_caching_min_ttl = var.error_ttl
-  }
-
-  custom_error_response {
-    error_code            = 404
-    error_caching_min_ttl = var.error_ttl
-  }
-
-  custom_error_response {
-    error_code            = 405
-    error_caching_min_ttl = var.error_ttl
+  # CloudFront caches errors for five minutes by default; keep it short so a broken deploy recovers quickly.
+  dynamic "custom_error_response" {
+    for_each = [400, 403, 404, 405]
+    content {
+      error_code            = custom_error_response.value
+      error_caching_min_ttl = 30
+    }
   }
 
   depends_on = [

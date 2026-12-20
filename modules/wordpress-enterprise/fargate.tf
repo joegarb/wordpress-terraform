@@ -129,7 +129,7 @@ resource "aws_ecs_service" "this" {
   name                   = var.environment
   cluster                = aws_ecs_cluster.this.id
   task_definition        = aws_ecs_task_definition.this.arn
-  desired_count          = var.desired_count
+  desired_count          = var.min_tasks
   launch_type            = "FARGATE"
   platform_version       = "1.4.0" // required for mounting efs
   enable_execute_command = true
@@ -186,7 +186,7 @@ resource "aws_ecs_task_definition" "this" {
       },
       {
         "name": "WORDPRESS_CONFIG_EXTRA",
-        "value": "define( 'WP_HOME', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_SITEURL', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_DEBUG_LOG', ${var.wp_debug_log && var.wp_debug_log_stdout ? "'/dev/stdout'" : var.wp_debug_log} ); ${var.wp_extra}"
+        "value": "define( 'WP_HOME', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_SITEURL', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_DEBUG_LOG', ${var.wp_debug_log ? "'/dev/stdout'" : "false"} ); ${var.wp_extra}"
       }
     ],
     "essential": true,
@@ -226,7 +226,7 @@ CONTAINER_DEFINITION
 resource "aws_cloudwatch_log_group" "wordpress" {
   name              = "/${var.environment}/fg-task"
   tags              = var.tags
-  retention_in_days = var.log_retention_in_days
+  retention_in_days = 1
 }
 
 resource "aws_lb_target_group" "this" {
@@ -253,7 +253,7 @@ resource "aws_lb_listener_rule" "wordpress" {
 
   condition {
     host_header {
-      values = [var.site_domain, var.public_alb_domain]
+      values = [var.site_domain, local.alb_domain]
     }
   }
 }
@@ -266,7 +266,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization_high" {
   namespace           = "AWS/ECS"
   period              = "60"
   statistic           = "Average"
-  threshold           = var.task_cpu_high_threshold
+  threshold           = 75
 
   dimensions = {
     ClusterName = aws_ecs_cluster.this.name
@@ -284,7 +284,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization_low" {
   namespace           = "AWS/ECS"
   period              = "60"
   statistic           = "Average"
-  threshold           = var.task_cpu_low_threshold
+  threshold           = 30
 
   dimensions = {
     ClusterName = aws_ecs_cluster.this.name
@@ -295,8 +295,8 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization_low" {
 }
 
 resource "aws_appautoscaling_target" "this" {
-  max_capacity       = var.max_task
-  min_capacity       = var.min_task
+  max_capacity       = var.max_tasks
+  min_capacity       = var.min_tasks
   resource_id        = "service/${aws_ecs_cluster.this.name}/${aws_ecs_service.this.name}"
   scalable_dimension = "ecs:service:DesiredCount"
   service_namespace  = "ecs"
@@ -311,12 +311,12 @@ resource "aws_appautoscaling_policy" "scale_up" {
 
   step_scaling_policy_configuration {
     adjustment_type         = "ChangeInCapacity"
-    cooldown                = var.scaling_up_cooldown
+    cooldown                = 60
     metric_aggregation_type = "Average"
 
     step_adjustment {
       metric_interval_lower_bound = 0
-      scaling_adjustment          = var.scaling_up_adjustment
+      scaling_adjustment          = 1
     }
   }
 }
@@ -330,19 +330,19 @@ resource "aws_appautoscaling_policy" "scale_down" {
 
   step_scaling_policy_configuration {
     adjustment_type         = "ChangeInCapacity"
-    cooldown                = var.scaling_down_cooldown
+    cooldown                = 300
     metric_aggregation_type = "Average"
 
     step_adjustment {
       metric_interval_upper_bound = 0
-      scaling_adjustment          = var.scaling_down_adjustment
+      scaling_adjustment          = -1
     }
   }
 }
 
 resource "aws_route53_record" "wordpress" {
   zone_id = data.aws_route53_zone.this.zone_id
-  name    = var.public_alb_domain
+  name    = local.alb_domain
   type    = "A"
 
   alias {

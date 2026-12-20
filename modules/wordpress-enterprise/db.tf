@@ -9,13 +9,13 @@ resource "aws_rds_cluster" "this" {
   engine_mode             = "provisioned"
   vpc_security_group_ids  = [aws_security_group.db.id]
   db_subnet_group_name    = aws_db_subnet_group.this.name
-  engine_version          = var.db_engine_version
+  engine_version          = "8.0.mysql_aurora.3.04.0"
   availability_zones      = slice(data.aws_availability_zones.this.names, 0, 3)
   database_name           = "wordpress"
   master_username         = var.db_username
   master_password         = var.db_password != null ? var.db_password : random_password.db_password.result
-  backup_retention_period = var.db_backup_retention_days
-  preferred_backup_window = var.db_backup_window
+  backup_retention_period = 1
+  preferred_backup_window = "07:00-09:00"
   serverlessv2_scaling_configuration {
     min_capacity = var.db_min_capacity
     max_capacity = var.db_max_capacity
