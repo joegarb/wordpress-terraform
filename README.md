@@ -37,7 +37,7 @@ Each environment and module has its own README with setup steps and variables.
 
 ## Usage
 
-- **Prerequisites:** Terraform, plus an AWS account to deploy.
+- **Prerequisites:** Terraform (the version in `.terraform-version`, which tfenv, tfswitch and mise pick up), plus an AWS account to deploy.
 - **Validate:** static checks run without AWS credentials:
 
   ```bash
