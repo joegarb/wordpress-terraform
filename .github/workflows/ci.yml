@@ -26,7 +26,7 @@ jobs:
       - name: Validate
         run: |
           set -euo pipefail
-          for dir in environments/production environments/staging/staging1; do
+          for dir in environments/production environments/staging; do
             echo "== $dir =="
             terraform -chdir="$dir" init -backend=false -input=false -no-color
             terraform -chdir="$dir" validate -no-color

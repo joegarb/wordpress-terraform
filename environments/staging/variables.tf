@@ -5,9 +5,9 @@ variable "region" {
 }
 
 variable "environment" {
-  description = "Environment name which will be prefixed on all the resources to be created"
+  description = "Environment name which will be prefixed on all the resources to be created. Defaults to the workspace name, or \"staging\" in the default workspace."
   type        = string
-  default     = "staging-1"
+  default     = null
 }
 
 variable "site_domain" {

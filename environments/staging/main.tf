@@ -1,11 +1,16 @@
+locals {
+  # Named after the workspace, so extra staging environments (see README) don't collide
+  environment = coalesce(var.environment, terraform.workspace == "default" ? "staging" : terraform.workspace)
+}
+
 module "environment" {
-  source = "../../../modules/wordpress-all-in-one"
+  source = "../../modules/wordpress-all-in-one"
 
   site_domain             = var.site_domain
   hosted_zone_name        = var.hosted_zone_name
   enable_public_ssh       = var.enable_public_ssh
   letsencrypt_email       = var.letsencrypt_email
-  environment             = var.environment
+  environment             = local.environment
   tags                    = var.tags
   instance_type           = var.instance_type
   key_name                = var.key_name

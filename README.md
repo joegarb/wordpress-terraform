@@ -29,7 +29,7 @@ flowchart TB
 | Path | What |
 |---|---|
 | `environments/production` | Production root module (uses `wordpress-enterprise`) |
-| `environments/staging/staging1` | Staging root module (uses `wordpress-all-in-one`) |
+| `environments/staging` | Staging root module (uses `wordpress-all-in-one`) |
 | `modules/wordpress-enterprise` | Fargate + ALB + CloudFront + Aurora + EFS + VPC |
 | `modules/wordpress-all-in-one` | Single-EC2 WordPress via docker-compose |
 
