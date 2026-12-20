@@ -6,8 +6,10 @@ Production WordPress environment running on Fargate/ECS with autoscaling and RDS
 
 ### Initialize
 
+State is kept in S3; set up the bucket and `backend.hcl` first (see [Remote state](../../README.md#remote-state)). Then:
+
 ```
-terraform init
+terraform init -backend-config=../../backend.hcl
 ```
 
 ### Create environment

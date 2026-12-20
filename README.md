@@ -54,3 +54,19 @@ Each environment and module has its own README with setup steps and variables.
   ```
 - **Docs:** the input and output tables in the module READMEs are generated. After changing variables or outputs, run `for dir in modules/*/; do terraform-docs -c .terraform-docs.yml "$dir"; done`; CI fails if they're out of date.
 - **Deploy:** see the per-environment READMEs. `terraform apply` provisions billable AWS resources (Fargate, Aurora, ALB, CloudFront, NAT gateways).
+
+## Remote state
+
+Each environment keeps its state in an S3 bucket, with locking. Create the bucket once, outside this repo's Terraform:
+
+```bash
+BUCKET=my-terraform-state-bucket   # must be globally unique
+aws s3api create-bucket --bucket "$BUCKET" --region us-east-1
+aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
+aws s3api put-public-access-block --bucket "$BUCKET" \
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+```
+
+Then copy `backend.hcl.example` to `backend.hcl` (gitignored), set the bucket name, and run `terraform init -backend-config=<path to backend.hcl>` in each environment. If an environment already has local state, add `-migrate-state` to copy it into the bucket.
+
+To use local state instead (fine for trying it out, but not for real use), add an `override.tf` (gitignored) to the environment folder containing `terraform { backend "local" {} }`, then run a plain `terraform init`.
