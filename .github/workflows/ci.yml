@@ -43,6 +43,23 @@ jobs:
             terraform -chdir="$dir" test -no-color
           done
 
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install terraform-docs
+        run: |
+          set -euo pipefail
+          curl -sSLo td.tar.gz https://github.com/terraform-docs/terraform-docs/releases/download/v0.25.1/terraform-docs-v0.25.1-linux-amd64.tar.gz
+          echo "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76  td.tar.gz" | sha256sum -c
+          tar -xzf td.tar.gz -C /usr/local/bin terraform-docs
+
+      - name: Check module READMEs are up to date
+        run: |
+          for dir in modules/*/; do terraform-docs -c .terraform-docs.yml "$dir"; done
+          git diff --exit-code -- modules/ || { echo "Run terraform-docs (see README) and commit the result"; exit 1; }
+
   lint:
     runs-on: ubuntu-latest
     steps:
