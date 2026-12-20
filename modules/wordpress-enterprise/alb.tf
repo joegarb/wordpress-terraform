@@ -1,11 +1,16 @@
 module "acm_alb" {
-  source      = "terraform-aws-modules/acm/aws"
-  version     = "~> 6.0"
-  domain_name = local.alb_domain
-  zone_id     = data.aws_route53_zone.this.zone_id
+  source  = "terraform-aws-modules/acm/aws"
+  version = "~> 6.0"
+  # CloudFront forwards the viewer's Host header, so it checks the origin certificate against site_domain.
+  # Same names as the CloudFront certificate, so it reuses that one's DNS validation records.
+  domain_name               = var.site_domain
+  subject_alternative_names = [local.alb_domain]
+  zone_id                   = data.aws_route53_zone.this.zone_id
 
-  validation_method = "DNS"
-  tags              = var.tags
+  validation_method       = "DNS"
+  create_route53_records  = false
+  validation_record_fqdns = module.acm.validation_route53_record_fqdns
+  tags                    = var.tags
 }
 
 resource "aws_security_group" "alb" {
