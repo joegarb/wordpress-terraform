@@ -68,7 +68,7 @@ To save money, the EC2 instance can be scheduled to shut down during specified t
 | <a name="input_enable_public_ssh"></a> [enable\_public\_ssh](#input\_enable\_public\_ssh) | When true, opens port 22 (SSH) to the internet (0.0.0.0/0). Defaults to false so there is no public SSH ingress. | `bool` | `false` | no |
 | <a name="input_hosted_zone_name"></a> [hosted\_zone\_name](#input\_hosted\_zone\_name) | Name of the existing Route 53 hosted zone that serves DNS for site\_domain. Defaults to the apex/registered domain derived from site\_domain (e.g. "cloud.example.com" => "example.com"). Set this to site\_domain itself when you delegate the subdomain to its own hosted zone. | `string` | `null` | no |
 | <a name="input_image"></a> [image](#input\_image) | Docker image for WordPress | `string` | `"wordpress"` | no |
-| <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | EC2 instance type | `string` | `"t2.small"` | no |
+| <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | EC2 instance type | `string` | `"t3.small"` | no |
 | <a name="input_key_name"></a> [key\_name](#input\_key\_name) | SSH key to attach to EC2 instance | `string` | `null` | no |
 | <a name="input_letsencrypt_email"></a> [letsencrypt\_email](#input\_letsencrypt\_email) | Email address required to obtain a SSL cert from Lets Encrypt. If not specified, SSL will be disabled | `string` | `null` | no |
 | <a name="input_scheduled_start"></a> [scheduled\_start](#input\_scheduled\_start) | Scheduler expression for starting the instance (use along with cron\_stop) | `string` | `"cron(0 7 ? * MON-FRI *)"` | no |
