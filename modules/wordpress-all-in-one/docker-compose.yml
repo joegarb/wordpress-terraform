@@ -10,7 +10,6 @@ services:
       WORDPRESS_DB_PASSWORD: ${jsonencode(db_password)}
       WORDPRESS_DB_NAME: wordpress
       WORDPRESS_DEBUG: ${wp_debug}
-      # If SSL was not initially enabled, then enable by changing http to https in the urls in WORDPRESS_CONFIG_EXTRA and setting LETSENCRYPT_HOST and LETSENCRYPT_EMAIL
       WORDPRESS_CONFIG_EXTRA: define( 'WP_HOME', '${url_scheme}://${site_domain}/' ); define( 'WP_SITEURL', '${url_scheme}://${site_domain}/' ); define( 'WP_DEBUG_LOG', ${wp_debug_log} ); ${wp_extra}
       VIRTUAL_HOST: ${site_domain}
       LETSENCRYPT_HOST: ${letsencrypt_host}

@@ -23,5 +23,5 @@ cat << EOF > /home/ec2-user/.docker/config.json
 EOF
 sudo chown -R ec2-user:ec2-user /home/ec2-user/.docker
 
-cd /home/ec2-user
-docker --config /home/ec2-user/.docker compose up -d
+# Write docker-compose.yml and start the stack (also runs on every later boot)
+bash /var/lib/cloud/scripts/per-boot/apply-config.sh

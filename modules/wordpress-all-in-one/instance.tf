@@ -34,6 +34,26 @@ data "cloudinit_config" "this" {
     content      = file("${path.module}/user-data.sh")
   }
 
+  # cloud-init ignores this part; apply-config.sh reads it from the user data on every boot
+  part {
+    content_type = "text/plain"
+    filename     = "docker-compose.yml"
+    content = templatefile("${path.module}/docker-compose.yml", {
+      image             = var.image
+      site_domain       = var.site_domain
+      url_scheme        = var.letsencrypt_email != null ? "https" : "http"
+      letsencrypt_host  = var.letsencrypt_email != null ? var.site_domain : ""
+      letsencrypt_email = var.letsencrypt_email != null ? var.letsencrypt_email : ""
+      db_username       = var.db_username
+      db_password       = var.db_password != null ? var.db_password : random_password.db_password.result
+      wp_debug          = var.wp_debug
+      wp_debug_log      = var.wp_debug_log
+      wp_extra          = var.wp_extra
+      sftp_username     = var.sftp_username
+      sftp_password     = var.sftp_password != null ? var.sftp_password : random_password.sftp_password.result
+    })
+  }
+
   part {
     content_type = "text/cloud-config"
     content = yamlencode({
@@ -47,31 +67,18 @@ data "cloudinit_config" "this" {
           permissions = "0755"
         },
         {
+          encoding    = "b64"
+          content     = base64encode(file("${path.module}/apply-config.sh"))
+          path        = "/var/lib/cloud/scripts/per-boot/apply-config.sh"
+          defer       = true
+          owner       = "root:root"
+          permissions = "0755"
+        },
+        {
           content     = <<-EOF
             client_max_body_size 0;
           EOF
           path        = "/home/ec2-user/nginx-proxy.conf"
-          defer       = true
-          owner       = "ec2-user:ec2-user"
-          permissions = "0644"
-        },
-        {
-          encoding = "b64"
-          content = base64encode(templatefile("${path.module}/docker-compose.yml", {
-            image             = var.image
-            site_domain       = var.site_domain
-            url_scheme        = var.letsencrypt_email != null ? "https" : "http"
-            letsencrypt_host  = var.letsencrypt_email != null ? var.site_domain : ""
-            letsencrypt_email = var.letsencrypt_email != null ? var.letsencrypt_email : ""
-            db_username       = var.db_username
-            db_password       = var.db_password != null ? var.db_password : random_password.db_password.result
-            wp_debug          = var.wp_debug
-            wp_debug_log      = var.wp_debug_log
-            wp_extra          = var.wp_extra
-            sftp_username     = var.sftp_username
-            sftp_password     = var.sftp_password != null ? var.sftp_password : random_password.sftp_password.result
-          }))
-          path        = "/home/ec2-user/docker-compose.yml"
           defer       = true
           owner       = "ec2-user:ec2-user"
           permissions = "0644"

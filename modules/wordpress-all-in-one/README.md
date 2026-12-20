@@ -6,7 +6,7 @@ WordPress and MySQL on a single EC2 using docker compose, suitable for a dev or 
 
 ### SSL
 
-Enable SSL by setting the letsencrypt_email variable before applying. Or after applying, connect to the instance and edit `docker-compose.yml` according to the instructions in that file, and restart the wordpress docker container.
+Enable SSL by setting the letsencrypt_email variable and running `terraform apply`.
 
 ### SSH
 
@@ -46,6 +46,13 @@ Credentials are located within docker-compose.yml on the instance or can be spec
 ### Scheduled downtime
 
 To save money, the EC2 instance can be scheduled to shut down during specified time periods (such as overnight, weekends, etc). This is configurable via the variables scheduled_start, scheduled_stop, and others.
+
+### Changing configuration
+
+`terraform apply` applies changes to variables such as `image` or `wp_extra` by restarting the instance, so expect a minute or two of downtime. The site's content is kept. Some caveats:
+
+- `docker-compose.yml` on the instance is rewritten on every boot, so change it through variables, not by editing it there.
+- `db_username` and `db_password` can't be changed this way: MySQL only reads them when it first creates the database, so WordPress would lose its connection.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
