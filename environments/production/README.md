@@ -12,7 +12,7 @@ terraform init
 
 ### Create environment
 
-Set `site_domain` (required) and any other variables in `variables.tf`, or in a `.tfvars` file. Set `hosted_zone_name` too if the site's subdomain has its own Route 53 hosted zone.
+Copy `terraform.tfvars.example` to `terraform.tfvars` and fill it in. `site_domain` is required; see `variables.tf` for all the variables that can be set.
 
 Then,
 ```

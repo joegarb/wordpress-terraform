@@ -15,7 +15,7 @@ terraform init
 
 ### Create environment
 
-Edit `variables.tf` to override any of the default values. `site_domain` is the only required variable, but you will likely want to also set `letsencrypt_email` to enable SSL. Review variables.tf for all the variables that can be specified.
+Copy `terraform.tfvars.example` to `terraform.tfvars` and fill it in. `site_domain` is the only required variable, but you will likely want to also set `letsencrypt_email` to enable SSL. See `variables.tf` for all the variables that can be set.
 
 Then,
 ```
