@@ -34,7 +34,7 @@ services:
 
   nginx-proxy:
     container_name: nginx-proxy
-    image: nginxproxy/nginx-proxy
+    image: nginxproxy/nginx-proxy:1.11
     restart: unless-stopped
     ports:
       - 80:80
@@ -50,7 +50,7 @@ services:
 
   nginx-proxy-companion:
     container_name: nginx-proxy-companion
-    image: nginxproxy/acme-companion
+    image: nginxproxy/acme-companion:2.8
     restart: unless-stopped
     environment:
       DEFAULT_EMAIL: ${letsencrypt_email}
@@ -63,7 +63,7 @@ services:
 
   sftp:
     container_name: sftp
-    image: atmoz/sftp
+    image: atmoz/sftp:debian
     # Enable sftp by running `docker compose --profile sftp up -d`
     profiles:
       - sftp
