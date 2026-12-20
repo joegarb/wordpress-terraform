@@ -8,9 +8,10 @@ Staging environments running on individual WordPress all-in-one EC2 instances.
 
 Navigate into one of the individual staging environment folders, such as `staging1`.
 
-Then,
+State is kept in S3; set up the bucket and `backend.hcl` first (see [Remote state](../../README.md#remote-state)). If you copied `staging1` to make another environment, change the backend `key` in its `terraform.tf` first, or it will share staging1's state. Then:
+
 ```
-terraform init
+terraform init -backend-config=../../../backend.hcl
 ```
 
 ### Create environment
