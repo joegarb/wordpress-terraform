@@ -4,7 +4,7 @@ locals {
 }
 
 module "environment" {
-  source = "../../modules/wordpress-all-in-one"
+  source = "../../modules/wordpress-ec2"
 
   site_domain             = var.site_domain
   hosted_zone_name        = var.hosted_zone_name

@@ -34,4 +34,4 @@ Destroying the database leaves a final snapshot, which you can delete once you n
 
 ## More information
 
-See `/modules/wordpress-enterprise/README.md` for more details.
+See the [wordpress-fargate module README](../../modules/wordpress-fargate/README.md) for more details.

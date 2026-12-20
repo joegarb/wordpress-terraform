@@ -1,6 +1,6 @@
 # Staging environment
 
-Staging WordPress environment running on a single all-in-one EC2 instance.
+Staging WordPress environment running on a single EC2 instance.
 
 ## Terraform setup
 
@@ -50,4 +50,4 @@ terraform workspace select default  # back to the main staging environment
 
 ## More information
 
-See `/modules/wordpress-all-in-one/README.md` for more details.
+See the [wordpress-ec2 module README](../../modules/wordpress-ec2/README.md) for more details.
