@@ -105,6 +105,14 @@ resource "aws_ecs_service" "this" {
     subnets         = module.vpc.private_subnets
   }
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  # A first boot copies WordPress onto the empty EFS volume before it can answer health checks
+  health_check_grace_period_seconds = 300
+
   load_balancer {
     target_group_arn = module.alb.target_groups["wordpress"].arn
     container_name   = "wordpress"
