@@ -11,4 +11,8 @@ resource "aws_route53_record" "this" {
   type    = "A"
   ttl     = "1"
   records = ["127.0.0.1"]
+
+  lifecycle {
+    ignore_changes = [records, ttl]
+  }
 }
