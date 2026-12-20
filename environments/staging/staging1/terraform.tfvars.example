@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (gitignored) and fill in. See variables.tf for every option.
+
+site_domain = "staging.example.com"
+
+# Enables HTTPS via Let's Encrypt; without it the site is HTTP only
+letsencrypt_email = "you@example.com"
+
+# Only needed when site_domain is in a delegated subdomain zone rather than the apex domain's,
+# e.g. for site_domain = "www.cloud.example.com":
+# hosted_zone_name = "cloud.example.com"

@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (gitignored) and fill in. See variables.tf for every option.
+
+site_domain = "example.com"
+
+# Only needed when site_domain is in a delegated subdomain zone rather than the apex domain's,
+# e.g. for site_domain = "www.cloud.example.com":
+# hosted_zone_name = "cloud.example.com"
+
+# Turn off before destroying (apply, then destroy)
+# deletion_protection = false
+
+# Reach the ALB directly at origin.<site_domain>, bypassing CloudFront
+# enable_direct_alb_access = true
