@@ -273,6 +273,11 @@ resource "aws_iam_role_policy_attachment" "ec2_ecr" {
   policy_arn = aws_iam_policy.ec2_ecr_policy.arn
 }
 
+resource "aws_iam_role_policy_attachment" "ssm" {
+  role       = aws_iam_role.this.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
 resource "aws_iam_instance_profile" "this" {
   name = var.environment
   role = aws_iam_role.this.name
