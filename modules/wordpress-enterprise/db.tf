@@ -3,6 +3,8 @@ resource "random_string" "snapshot_suffix" {
   special = false
 }
 
+# Encrypted with the AWS-managed key; a customer-managed key would add $1/month
+#trivy:ignore:AVD-AWS-0079
 resource "aws_rds_cluster" "this" {
   cluster_identifier      = var.environment
   engine                  = "aurora-mysql"
@@ -31,6 +33,7 @@ resource "aws_rds_cluster" "this" {
   tags                      = var.tags
 }
 
+#trivy:ignore:AVD-AWS-0078
 resource "aws_rds_cluster_instance" "this" {
   cluster_identifier = aws_rds_cluster.this.id
   instance_class     = "db.serverless"

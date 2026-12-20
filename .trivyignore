@@ -3,3 +3,20 @@
 # The security group egress is therefore intentionally open to 0.0.0.0/0, so we accept
 # the unrestricted-egress finding rather than maintain an impractical CIDR allowlist.
 AVD-AWS-0104
+
+# Production (wordpress-enterprise) findings accepted to keep this reference stack cheap;
+# each would add a monthly cost that a real production site should weigh up.
+# CloudFront access logs (needs an S3 bucket and log storage)
+AVD-AWS-0010
+# WAF in front of CloudFront (about $5+/month for a web ACL plus rules)
+AVD-AWS-0011
+# Customer-managed KMS key for CloudWatch logs ($1/month per key)
+AVD-AWS-0017
+# ECS Container Insights (charged per metric)
+AVD-AWS-0034
+# VPC flow logs (charged for log ingestion and storage)
+AVD-AWS-0178
+
+# The ALB has to be internet-facing for CloudFront to reach it; its security group
+# only allows CloudFront's origin-facing IP ranges.
+AVD-AWS-0053
