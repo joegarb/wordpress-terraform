@@ -27,6 +27,12 @@ variable "alb_domain" {
   default     = null
 }
 
+variable "enable_direct_alb_access" {
+  description = "When true, the load balancer accepts HTTPS from the internet at alb_domain, e.g. to debug around CloudFront. Defaults to false so only CloudFront can reach it."
+  type        = bool
+  default     = false
+}
+
 variable "enable_ha_nat" {
   description = "When true, runs one NAT gateway per availability zone so outbound traffic survives an AZ outage. Defaults to false: a single NAT gateway, at about a third of the cost."
   type        = bool

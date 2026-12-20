@@ -17,6 +17,6 @@ AVD-AWS-0034
 # VPC flow logs (charged for log ingestion and storage)
 AVD-AWS-0178
 
-# The ALB has to be internet-facing for CloudFront to reach it; its security group
-# only allows CloudFront's origin-facing IP ranges.
+# The ALB has to be internet-facing for CloudFront to reach it; by default its security
+# group only allows CloudFront's origin-facing IP ranges.
 AVD-AWS-0053
