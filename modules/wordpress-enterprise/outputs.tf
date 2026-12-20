@@ -30,6 +30,6 @@ output "db_endpoint" {
 
 output "db_password" {
   description = "Database password for WordPress (generated when not supplied via var.db_password)"
-  value       = var.db_password != null ? var.db_password : random_password.db_password.result
+  value       = local.db_password
   sensitive   = true
 }

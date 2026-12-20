@@ -15,7 +15,7 @@ resource "aws_rds_cluster" "this" {
   availability_zones      = slice(data.aws_availability_zones.this.names, 0, 3)
   database_name           = "wordpress"
   master_username         = var.db_username
-  master_password         = var.db_password != null ? var.db_password : random_password.db_password.result
+  master_password         = local.db_password
   backup_retention_period = 7
   storage_encrypted       = true
   deletion_protection     = var.deletion_protection
@@ -65,6 +65,10 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_wordpress" {
   referenced_security_group_id = aws_security_group.wordpress.id
 }
 
+locals {
+  db_password = coalesce(var.db_password, random_password.db_password.result)
+}
+
 resource "random_password" "db_password" {
   length           = 20
   special          = true
@@ -81,6 +85,6 @@ resource "aws_ssm_parameter" "db_user" {
 resource "aws_ssm_parameter" "db_password" {
   name  = "/${var.environment}/db_password"
   type  = "SecureString"
-  value = var.db_password != null ? var.db_password : random_password.db_password.result
+  value = local.db_password
   tags  = var.tags
 }

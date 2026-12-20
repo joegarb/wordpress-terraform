@@ -1,3 +1,7 @@
+locals {
+  alb_domain = coalesce(var.alb_domain, "origin.${var.site_domain}")
+}
+
 module "acm_alb" {
   source  = "terraform-aws-modules/acm/aws"
   version = "~> 6.0"
