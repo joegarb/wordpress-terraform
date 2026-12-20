@@ -24,17 +24,6 @@ flowchart TB
     cw[CloudWatch] -. logs · alarms · autoscaling .-> ecs
 ```
 
-## Repository layout
-
-| Path | What |
-|---|---|
-| `environments/production` | Production root module (uses `wordpress-enterprise`) |
-| `environments/staging` | Staging root module (uses `wordpress-all-in-one`) |
-| `modules/wordpress-enterprise` | Fargate + ALB + CloudFront + Aurora + EFS + VPC |
-| `modules/wordpress-all-in-one` | Single-EC2 WordPress via docker-compose |
-
-Each environment and module has its own README with setup steps and variables.
-
 ## Usage
 
 - **Prerequisites:** Terraform (the version in `.terraform-version`, which tfenv, tfswitch and mise pick up), plus an AWS account to deploy.
