@@ -34,7 +34,7 @@ variable "tags" {
 variable "instance_type" {
   description = "EC2 instance type"
   type        = string
-  default     = "t2.small"
+  default     = "t3.small"
 }
 
 variable "key_name" {
@@ -100,11 +100,11 @@ variable "scheduled_stop_enabled" {
 variable "scheduled_stop_timezone" {
   description = "Timezone for scheduled stop and start rules"
   type        = string
-  default     = "US/Eastern"
+  default     = "America/New_York"
 }
 
 variable "scheduled_start" {
-  description = "Scheduler expression for starting the instance (use along with cron_stop)"
+  description = "Scheduler expression for starting the instance (use along with scheduled_stop)"
   type        = string
   default     = "cron(0 7 ? * MON-FRI *)"
 }
