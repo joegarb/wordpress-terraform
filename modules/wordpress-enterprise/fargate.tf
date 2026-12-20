@@ -131,7 +131,7 @@ resource "aws_ecs_service" "this" {
   task_definition        = aws_ecs_task_definition.this.arn
   desired_count          = var.min_tasks
   launch_type            = "FARGATE"
-  platform_version       = "1.4.0" // required for mounting efs
+  platform_version       = "LATEST"
   enable_execute_command = true
 
   network_configuration {
@@ -158,62 +158,39 @@ resource "aws_ecs_task_definition" "this" {
   requires_compatibilities = ["FARGATE"]
   cpu                      = var.task_cpu
   memory                   = var.task_memory
-  container_definitions    = <<CONTAINER_DEFINITION
-[
-  {
-    "secrets": [
+  container_definitions = jsonencode([{
+    name      = "wordpress"
+    image     = var.image
+    essential = true
+
+    portMappings = [{ containerPort = 80 }]
+
+    secrets = [
+      { name = "WORDPRESS_DB_USER", valueFrom = aws_ssm_parameter.db_user.arn },
+      { name = "WORDPRESS_DB_PASSWORD", valueFrom = aws_ssm_parameter.db_password.arn },
+    ]
+
+    environment = [
+      { name = "WORDPRESS_DB_HOST", value = aws_rds_cluster.this.endpoint },
+      { name = "WORDPRESS_DB_NAME", value = "wordpress" },
+      { name = "WORDPRESS_DEBUG", value = tostring(var.wp_debug) },
       {
-        "name": "WORDPRESS_DB_USER",
-        "valueFROM": "${aws_ssm_parameter.db_user.arn}"
+        name  = "WORDPRESS_CONFIG_EXTRA"
+        value = "define( 'WP_HOME', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_SITEURL', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_DEBUG_LOG', ${var.wp_debug_log ? "'/dev/stdout'" : "false"} ); ${var.wp_extra}"
       },
-      {
-        "name": "WORDPRESS_DB_PASSWORD",
-        "valueFROM": "${aws_ssm_parameter.db_password.arn}"
-      }
-    ],
-    "environment": [
-      {
-        "name": "WORDPRESS_DB_HOST",
-        "value": "${aws_rds_cluster.this.endpoint}"
-      },
-      {
-        "name": "WORDPRESS_DB_NAME",
-        "value": "wordpress"
-      },
-      {
-        "name": "WORDPRESS_DEBUG",
-        "value": "${var.wp_debug}"
-      },
-      {
-        "name": "WORDPRESS_CONFIG_EXTRA",
-        "value": "define( 'WP_HOME', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_SITEURL', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_DEBUG_LOG', ${var.wp_debug_log ? "'/dev/stdout'" : "false"} ); ${var.wp_extra}"
-      }
-    ],
-    "essential": true,
-    "image": "${var.image}",
-    "name": "wordpress",
-    "portMappings": [
-      {
-        "containerPort": 80
-      }
-    ],
-    "mountPoints": [
-      {
-        "containerPath": "/var/www/html",
-        "sourceVolume": "efs"
-      }
-    ],
-    "logConfiguration": {
-      "logDriver":"awslogs",
-      "options": {
-        "awslogs-group": "${aws_cloudwatch_log_group.wordpress.name}",
-        "awslogs-region": "${data.aws_region.this.region}",
-        "awslogs-stream-prefix": "app"
+    ]
+
+    mountPoints = [{ containerPath = "/var/www/html", sourceVolume = "efs" }]
+
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.wordpress.name
+        awslogs-region        = data.aws_region.this.region
+        awslogs-stream-prefix = "app"
       }
     }
-  }
-]
-CONTAINER_DEFINITION
+  }])
 
   volume {
     name = "efs"
