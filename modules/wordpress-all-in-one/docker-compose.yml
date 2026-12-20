@@ -7,7 +7,7 @@ services:
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: ${db_username}
-      WORDPRESS_DB_PASSWORD: ${db_password}
+      WORDPRESS_DB_PASSWORD: ${jsonencode(db_password)}
       WORDPRESS_DB_NAME: wordpress
       WORDPRESS_DEBUG: ${wp_debug}
       # If SSL was not initially enabled, then enable by changing http to https in the urls in WORDPRESS_CONFIG_EXTRA and setting LETSENCRYPT_HOST and LETSENCRYPT_EMAIL
@@ -27,7 +27,7 @@ services:
     environment:
       MYSQL_DATABASE: wordpress
       MYSQL_USER: ${db_username}
-      MYSQL_PASSWORD: ${db_password}
+      MYSQL_PASSWORD: ${jsonencode(db_password)}
       MYSQL_RANDOM_ROOT_PASSWORD: '1'
     volumes:
       - db:/var/lib/mysql
