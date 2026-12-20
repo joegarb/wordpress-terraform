@@ -105,6 +105,14 @@ resource "aws_ecs_service" "this" {
     subnets         = module.vpc.private_subnets
   }
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  # A first boot copies WordPress onto the empty EFS volume before it can answer health checks
+  health_check_grace_period_seconds = 300
+
   load_balancer {
     target_group_arn = module.alb.target_groups["wordpress"].arn
     container_name   = "wordpress"
@@ -124,6 +132,13 @@ resource "aws_ecs_task_definition" "this" {
   requires_compatibilities = ["FARGATE"]
   cpu                      = var.task_cpu
   memory                   = var.task_memory
+
+  # Graviton is about 20% cheaper than x86 on Fargate
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "ARM64"
+  }
+
   container_definitions = jsonencode([{
     name      = "wordpress"
     image     = var.image
@@ -183,42 +198,6 @@ resource "aws_cloudwatch_log_group" "wordpress" {
   retention_in_days = 30
 }
 
-resource "aws_cloudwatch_metric_alarm" "cpu_utilization_high" {
-  alarm_name          = "${var.environment}-high-CPU-utilization-ecs"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  evaluation_periods  = "1"
-  metric_name         = "CPUUtilization"
-  namespace           = "AWS/ECS"
-  period              = "60"
-  statistic           = "Average"
-  threshold           = 75
-
-  dimensions = {
-    ClusterName = aws_ecs_cluster.this.name
-    ServiceName = aws_ecs_service.this.name
-  }
-
-  alarm_actions = [aws_appautoscaling_policy.scale_up.arn]
-}
-
-resource "aws_cloudwatch_metric_alarm" "cpu_utilization_low" {
-  alarm_name          = "${var.environment}-low-CPU-utilization-ecs"
-  comparison_operator = "LessThanThreshold"
-  evaluation_periods  = "1"
-  metric_name         = "CPUUtilization"
-  namespace           = "AWS/ECS"
-  period              = "60"
-  statistic           = "Average"
-  threshold           = 30
-
-  dimensions = {
-    ClusterName = aws_ecs_cluster.this.name
-    ServiceName = aws_ecs_service.this.name
-  }
-
-  alarm_actions = [aws_appautoscaling_policy.scale_down.arn]
-}
-
 resource "aws_appautoscaling_target" "this" {
   max_capacity       = var.max_tasks
   min_capacity       = var.min_tasks
@@ -227,40 +206,20 @@ resource "aws_appautoscaling_target" "this" {
   service_namespace  = "ecs"
 }
 
-resource "aws_appautoscaling_policy" "scale_up" {
-  name               = "${var.environment}-ecs-scale-up"
-  policy_type        = "StepScaling"
+resource "aws_appautoscaling_policy" "cpu" {
+  name               = "${var.environment}-cpu"
+  policy_type        = "TargetTrackingScaling"
   resource_id        = aws_appautoscaling_target.this.resource_id
   scalable_dimension = aws_appautoscaling_target.this.scalable_dimension
   service_namespace  = aws_appautoscaling_target.this.service_namespace
 
-  step_scaling_policy_configuration {
-    adjustment_type         = "ChangeInCapacity"
-    cooldown                = 60
-    metric_aggregation_type = "Average"
+  target_tracking_scaling_policy_configuration {
+    target_value       = 60
+    scale_out_cooldown = 60
+    scale_in_cooldown  = 300
 
-    step_adjustment {
-      metric_interval_lower_bound = 0
-      scaling_adjustment          = 1
-    }
-  }
-}
-
-resource "aws_appautoscaling_policy" "scale_down" {
-  name               = "${var.environment}-ecs-scale-down"
-  policy_type        = "StepScaling"
-  resource_id        = aws_appautoscaling_target.this.resource_id
-  scalable_dimension = aws_appautoscaling_target.this.scalable_dimension
-  service_namespace  = aws_appautoscaling_target.this.service_namespace
-
-  step_scaling_policy_configuration {
-    adjustment_type         = "ChangeInCapacity"
-    cooldown                = 300
-    metric_aggregation_type = "Average"
-
-    step_adjustment {
-      metric_interval_upper_bound = 0
-      scaling_adjustment          = -1
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
     }
   }
 }
