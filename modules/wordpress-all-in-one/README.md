@@ -71,10 +71,10 @@ To save money, the EC2 instance can be scheduled to shut down during specified t
 | <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | EC2 instance type | `string` | `"t3.small"` | no |
 | <a name="input_key_name"></a> [key\_name](#input\_key\_name) | SSH key to attach to EC2 instance | `string` | `null` | no |
 | <a name="input_letsencrypt_email"></a> [letsencrypt\_email](#input\_letsencrypt\_email) | Email address required to obtain a SSL cert from Lets Encrypt. If not specified, SSL will be disabled | `string` | `null` | no |
-| <a name="input_scheduled_start"></a> [scheduled\_start](#input\_scheduled\_start) | Scheduler expression for starting the instance (use along with cron\_stop) | `string` | `"cron(0 7 ? * MON-FRI *)"` | no |
+| <a name="input_scheduled_start"></a> [scheduled\_start](#input\_scheduled\_start) | Scheduler expression for starting the instance (use along with scheduled\_stop) | `string` | `"cron(0 7 ? * MON-FRI *)"` | no |
 | <a name="input_scheduled_stop"></a> [scheduled\_stop](#input\_scheduled\_stop) | Scheduler expression for stopping the instance (such as during the night when it is not in use, or once weekly, etc) | `string` | `"cron(0 3 ? * TUE-SAT *)"` | no |
 | <a name="input_scheduled_stop_enabled"></a> [scheduled\_stop\_enabled](#input\_scheduled\_stop\_enabled) | Whether to enable scheduled stop and start rules | `bool` | `false` | no |
-| <a name="input_scheduled_stop_timezone"></a> [scheduled\_stop\_timezone](#input\_scheduled\_stop\_timezone) | Timezone for scheduled stop and start rules | `string` | `"US/Eastern"` | no |
+| <a name="input_scheduled_stop_timezone"></a> [scheduled\_stop\_timezone](#input\_scheduled\_stop\_timezone) | Timezone for scheduled stop and start rules | `string` | `"America/New_York"` | no |
 | <a name="input_sftp_password"></a> [sftp\_password](#input\_sftp\_password) | SFTP password | `string` | `null` | no |
 | <a name="input_sftp_username"></a> [sftp\_username](#input\_sftp\_username) | SFTP username | `string` | `"ftpuser"` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | AWS Tags to add to all resources created (where possible); see https://aws.amazon.com/answers/account-management/aws-tagging-strategies/ | `map(any)` | `{}` | no |
