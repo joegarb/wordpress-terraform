@@ -8,11 +8,21 @@ WordPress and MySQL on a single EC2 using docker compose, suitable for a dev or 
 
 Enable SSL by setting the letsencrypt_email variable and running `terraform apply`.
 
-### SSH
+### Shell access
 
-One option for shell access is to use EC2 Instance Connect.
+Use Session Manager (no open ports needed). Install the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) first (on macOS: `brew install --cask session-manager-plugin`):
 
-Or if you enabled SSH with the enable_public_ssh variable and specified a key_name, connect with ssh like:
+```
+aws ssm start-session --target {instance_id} \
+  --document-name AWS-StartInteractiveCommand \
+  --parameters command="sudo su - ec2-user"
+```
+
+This lands you as `ec2-user` in `/home/ec2-user`, next to `docker-compose.yml`. A plain `aws ssm start-session --target {instance_id}` also works, but logs you in as `ssm-user`.
+
+You can also connect from the browser with EC2 Instance Connect: in the EC2 console, select the instance and choose Connect.
+
+Or, if you enabled SSH with the enable_public_ssh variable and specified a key_name:
 
 ```
 ssh -i {private_key} ec2-user@{site_domain}
@@ -20,9 +30,12 @@ ssh -i {private_key} ec2-user@{site_domain}
 
 ### SQL
 
-Remote SQL access is available using SSH tunneling (requires `enable_public_ssh = true`; see SSH above).
+MySQL only listens on the instance itself, so connect through a tunnel. With Session Manager:
+```
+aws ssm start-session --target {instance_id} --document-name AWS-StartPortForwardingSession --parameters portNumber=3306,localPortNumber=3308
+```
 
-Create tunnel:
+Or with SSH:
 ```
 ssh -N -L 3308:127.0.0.1:3306 -i {private_key} ec2-user@{site_domain}
 ```
