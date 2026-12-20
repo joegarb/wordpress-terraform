@@ -10,6 +10,7 @@ module "environment" {
   site_domain      = var.site_domain
   hosted_zone_name = var.hosted_zone_name
   alb_domain       = var.alb_domain
+  enable_ha_nat    = var.enable_ha_nat
   tags             = var.tags
   image            = var.image
   task_cpu         = var.task_cpu

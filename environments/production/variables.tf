@@ -27,6 +27,12 @@ variable "alb_domain" {
   default     = null
 }
 
+variable "enable_ha_nat" {
+  description = "When true, runs one NAT gateway per availability zone so outbound traffic survives an AZ outage. Defaults to false: a single NAT gateway, at about a third of the cost."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Extra AWS tags to add to resources created by the module. Common tags (stage, ManagedBy) are applied to every resource via the provider's default_tags."
   type        = map(any)
