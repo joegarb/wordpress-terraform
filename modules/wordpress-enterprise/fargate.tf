@@ -141,8 +141,15 @@ resource "aws_ecs_task_definition" "this" {
       { name = "WORDPRESS_DB_NAME", value = "wordpress" },
       { name = "WORDPRESS_DEBUG", value = tostring(var.wp_debug) },
       {
-        name  = "WORDPRESS_CONFIG_EXTRA"
-        value = "define( 'WP_HOME', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_SITEURL', 'https://' . $_SERVER['HTTP_HOST'] . '/' ); define( 'WP_DEBUG_LOG', ${var.wp_debug_log ? "'/dev/stdout'" : "false"} ); ${var.wp_extra}"
+        name = "WORDPRESS_CONFIG_EXTRA"
+        value = join(" ", [
+          # Aurora MySQL 8.4 requires TLS by default (require_secure_transport)
+          "define( 'MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL );",
+          "define( 'WP_HOME', 'https://' . $_SERVER['HTTP_HOST'] . '/' );",
+          "define( 'WP_SITEURL', 'https://' . $_SERVER['HTTP_HOST'] . '/' );",
+          "define( 'WP_DEBUG_LOG', ${var.wp_debug_log ? "'/dev/stdout'" : "false"} );",
+          var.wp_extra,
+        ])
       },
     ]
 
