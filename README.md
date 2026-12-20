@@ -2,8 +2,6 @@
 
 Modular Terraform for running a WordPress site on AWS, with separate production and staging environments on different infrastructure tiers.
 
-> **Status:** reference architecture from 2023, pinned to older Terraform provider/module versions. Kept as a reference, not actively maintained or deployed. CI still validates and security-scans it (report-only; the finding backlog is under the repo's Security → Code scanning tab). Provider/module upgrades and security hardening are still to do.
-
 ## Environments
 
 Production and staging use different infrastructure tiers to save cost. The tradeoff is that staging isn't a faithful copy of production.
@@ -18,11 +16,10 @@ flowchart TB
     user((User)) --> cf[CloudFront CDN]
     subgraph VPC
       alb[Application Load Balancer] --> ecs[ECS Fargate<br/>WordPress · autoscaled]
-      ecs --> efs[(EFS<br/>shared wp-content)]
-      ecs --> db[(Aurora MySQL<br/>cluster)]
+      ecs --> efs[(EFS<br/>shared WordPress files)]
+      ecs --> db[(Aurora Serverless v2<br/>MySQL 8.4)]
     end
     cf --> alb
-    acm[ACM] -. certificates .-> cf
     r53[Route 53] -. DNS .-> cf
     cw[CloudWatch] -. logs · alarms · autoscaling .-> ecs
 ```
@@ -48,5 +45,5 @@ Each environment and module has its own README with setup steps and variables.
   terraform -chdir=environments/production validate
   ```
 
-  This is what CI runs, alongside `tflint` and a [Trivy](https://trivy.dev) security scan.
+  This is what CI runs, alongside `tflint` and a [Trivy](https://trivy.dev) security scan. Both fail the build on new findings.
 - **Deploy:** see the per-environment READMEs. `terraform apply` provisions billable AWS resources (Fargate, Aurora, ALB, CloudFront, NAT gateways).

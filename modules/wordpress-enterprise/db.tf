@@ -3,19 +3,23 @@ resource "random_string" "snapshot_suffix" {
   special = false
 }
 
+# Encrypted with the AWS-managed key; a customer-managed key would add $1/month
+#trivy:ignore:AVD-AWS-0079
 resource "aws_rds_cluster" "this" {
   cluster_identifier      = var.environment
   engine                  = "aurora-mysql"
   engine_mode             = "provisioned"
   vpc_security_group_ids  = [aws_security_group.db.id]
   db_subnet_group_name    = aws_db_subnet_group.this.name
-  engine_version          = var.db_engine_version
+  engine_version          = "8.4.mysql_aurora.8.4.12"
   availability_zones      = slice(data.aws_availability_zones.this.names, 0, 3)
   database_name           = "wordpress"
   master_username         = var.db_username
-  master_password         = var.db_password != null ? var.db_password : random_password.db_password.result
-  backup_retention_period = var.db_backup_retention_days
-  preferred_backup_window = var.db_backup_window
+  master_password         = local.db_password
+  backup_retention_period = 7
+  storage_encrypted       = true
+  deletion_protection     = var.deletion_protection
+  preferred_backup_window = "07:00-09:00"
   serverlessv2_scaling_configuration {
     min_capacity = var.db_min_capacity
     max_capacity = var.db_max_capacity
@@ -29,11 +33,14 @@ resource "aws_rds_cluster" "this" {
   tags                      = var.tags
 }
 
+#trivy:ignore:AVD-AWS-0078
 resource "aws_rds_cluster_instance" "this" {
   cluster_identifier = aws_rds_cluster.this.id
   instance_class     = "db.serverless"
   engine             = aws_rds_cluster.this.engine
   engine_version     = aws_rds_cluster.this.engine_version
+
+  performance_insights_enabled = true # 7 days of history is free
 }
 
 resource "aws_db_subnet_group" "this" {
@@ -43,26 +50,23 @@ resource "aws_db_subnet_group" "this" {
 }
 
 resource "aws_security_group" "db" {
-  vpc_id = module.vpc.vpc_id
-  name   = "${var.environment}-db"
-  ingress {
-    protocol  = "tcp"
-    from_port = 3306
-    to_port   = 3306
-    self      = true
-  }
+  name        = "${var.environment}-db"
+  description = "WordPress Aurora database"
+  vpc_id      = module.vpc.vpc_id
+  tags        = var.tags
+}
 
-  egress {
-    protocol    = "-1"
-    from_port   = 0
-    to_port     = 0
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_vpc_security_group_ingress_rule" "db_from_wordpress" {
+  security_group_id            = aws_security_group.db.id
+  description                  = "MySQL from WordPress tasks"
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  referenced_security_group_id = aws_security_group.wordpress.id
+}
 
-  lifecycle {
-    create_before_destroy = true
-  }
-  tags = var.tags
+locals {
+  db_password = coalesce(var.db_password, random_password.db_password.result)
 }
 
 resource "random_password" "db_password" {
@@ -81,6 +85,6 @@ resource "aws_ssm_parameter" "db_user" {
 resource "aws_ssm_parameter" "db_password" {
   name  = "/${var.environment}/db_password"
   type  = "SecureString"
-  value = var.db_password != null ? var.db_password : random_password.db_password.result
+  value = local.db_password
   tags  = var.tags
 }

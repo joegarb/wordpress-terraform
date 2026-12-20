@@ -1,13 +1,46 @@
 variable "environment" {
   description = "Environment name which will be prefixed on all the resources to be created"
+  type        = string
 }
 
 variable "site_domain" {
   description = "The primary domain name of the website"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", var.site_domain))
+    error_message = "site_domain must be a valid domain name, e.g. \"example.com\" or \"cloud.example.com\"."
+  }
 }
 
-variable "public_alb_domain" {
-  description = "The public domian name of the ALB"
+variable "hosted_zone_name" {
+  description = "Name of the existing Route 53 hosted zone that serves DNS for site_domain. Defaults to the apex/registered domain derived from site_domain (e.g. \"cloud.example.com\" => \"example.com\"). Set this to site_domain itself when you delegate the subdomain to its own hosted zone."
+  type        = string
+  default     = null
+}
+
+variable "alb_domain" {
+  description = "Domain name for the load balancer, which CloudFront uses as its origin. Must be in the same hosted zone as site_domain. Defaults to \"origin.<site_domain>\"."
+  type        = string
+  default     = null
+}
+
+variable "enable_direct_alb_access" {
+  description = "When true, the load balancer accepts HTTPS from the internet at alb_domain, e.g. to debug around CloudFront. Defaults to false so only CloudFront can reach it."
+  type        = bool
+  default     = false
+}
+
+variable "enable_ha_nat" {
+  description = "When true, runs one NAT gateway per availability zone so outbound traffic survives an AZ outage. Defaults to false: a single NAT gateway, at about a third of the cost."
+  type        = bool
+  default     = false
+}
+
+variable "deletion_protection" {
+  description = "Whether to protect the database and load balancer from deletion. To tear down, apply with this set to false first, then run terraform destroy."
+  type        = bool
+  default     = true
 }
 
 variable "tags" {
@@ -16,147 +49,75 @@ variable "tags" {
   default     = {}
 }
 
-variable "desired_count" {
-  description = "The number of instances of fargate tasks to keep running"
-  default     = "1"
-}
-
-variable "min_task" {
-  description = "Minimum number of tasks should the service always maintain"
-  default     = "1"
-}
-
-variable "max_task" {
-  description = "Maximum number of tasks should the service scale to"
-  default     = "2"
-}
-
-variable "task_memory" {
-  description = "The amount (in MiB) of memory used by the task"
-  default     = 2048
+variable "image" {
+  description = "Docker image for WordPress"
+  type        = string
+  default     = "wordpress"
 }
 
 variable "task_cpu" {
-  description = "The number of cpu units used by the task"
+  description = "CPU units for each WordPress task (1024 = 1 vCPU)"
+  type        = number
   default     = 1024
 }
 
-variable "image" {
-  description = "Docker image for ECS"
+variable "task_memory" {
+  description = "Memory in MiB for each WordPress task"
+  type        = number
+  default     = 2048
+}
+
+variable "min_tasks" {
+  description = "Minimum number of WordPress tasks to keep running"
+  type        = number
+  default     = 1
+}
+
+variable "max_tasks" {
+  description = "Maximum number of WordPress tasks to scale out to under CPU load"
+  type        = number
+  default     = 2
+}
+
+variable "db_username" {
+  description = "Database username for WordPress"
+  type        = string
   default     = "wordpress"
+}
+
+variable "db_password" {
+  description = "Database password for WordPress"
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "db_min_capacity" {
+  description = "Minimum Aurora Serverless v2 capacity in ACUs; see https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html"
+  type        = number
+  default     = 1
+}
+
+variable "db_max_capacity" {
+  description = "Maximum Aurora Serverless v2 capacity in ACUs"
+  type        = number
+  default     = 2
 }
 
 variable "wp_debug" {
   description = "Whether to enable WordPress debugging"
+  type        = number
   default     = 0
 }
 
 variable "wp_debug_log" {
-  description = "Whether to write WordPress debug logs. Requires wp_debug to also be set."
-  default     = true
-}
-
-variable "wp_debug_log_stdout" {
-  description = "Whether to direct WordPress debug logs to stdout for Cloudwatch rather than to a local file. Requires wp_debug_log to also be true."
+  description = "Whether to write WordPress debug logs to CloudWatch. Requires wp_debug to also be set."
+  type        = bool
   default     = true
 }
 
 variable "wp_extra" {
   description = "Extra config to go into wp-config.php"
+  type        = string
   default     = ""
-}
-
-variable "scaling_up_cooldown" {
-  description = "The amount of time, in seconds, after a scaling activity completes and before the next scaling activity can start (upscaling)"
-  default     = "60"
-}
-
-variable "scaling_down_cooldown" {
-  description = "The amount of time, in seconds, after a scaling activity completes and before the next scaling activity can start (downscaling)"
-  default     = "300"
-}
-
-variable "scaling_up_adjustment" {
-  description = " The number of tasks by which to scale, when the upscaling parameters are breached"
-  default     = "1"
-}
-
-variable "scaling_down_adjustment" {
-  description = " The number of tasks by which to scale (negative for downscaling), when the downscaling parameters are breached"
-  default     = "-1"
-}
-
-variable "task_cpu_low_threshold" {
-  description = "The CPU value below which downscaling kicks in"
-  default     = "30"
-}
-
-variable "task_cpu_high_threshold" {
-  description = "The CPU value above which downscaling kicks in"
-  default     = "75"
-}
-
-variable "db_engine_version" {
-  description = "The database engine version"
-  default     = "8.0.mysql_aurora.3.04.0"
-}
-
-variable "db_min_capacity" {
-  description = "The minimum Aurora capacity unit of the db. Ref - https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless.how-it-works.html"
-  default     = "1"
-}
-
-variable "db_max_capacity" {
-  description = "The maximum Aurora capacity unit of the db. Ref - https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless.how-it-works.html"
-  default     = "2"
-}
-
-variable "db_username" {
-  description = "Master username of the db"
-  default     = "wordpress"
-}
-
-variable "db_password" {
-  description = "Master password of the db"
-  default     = null
-}
-
-variable "db_backup_retention_days" {
-  description = "Number of days to retain db backups"
-  default     = "1"
-}
-
-variable "db_backup_window" {
-  description = "The daily time range during which automated backups for rds are created if automated backups are enabled using the BackupRetentionPeriod parameter. Time in UTC."
-  default     = "07:00-09:00"
-}
-
-variable "cf_price_class" {
-  description = "The price class for this distribution. One of PriceClass_All, PriceClass_200, PriceClass_100"
-  default     = "PriceClass_100"
-}
-
-variable "error_ttl" {
-  description = "The minimum amount of time (in secs) that cloudfront caches an HTTP error code."
-  default     = "30"
-}
-
-variable "log_retention_in_days" {
-  description = "The number of days to retain cloudwatch log"
-  default     = "1"
-}
-
-variable "vpc_cidr" {
-  description = "The CIDR block for the VPC"
-  default     = "10.0.0.0/16"
-}
-
-variable "public_subnet_cidrs" {
-  description = "List of CIDR blocks for public subnets"
-  default     = ["10.0.0.0/24", "10.0.1.0/24", "10.0.2.0/24"]
-}
-
-variable "private_subnet_cidrs" {
-  description = "List of CIDR blocks for private subnets"
-  default     = ["10.0.100.0/24", "10.0.101.0/24", "10.0.102.0/24"]
 }
