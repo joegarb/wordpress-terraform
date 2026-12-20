@@ -1,102 +1,66 @@
-# Ref - https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+data "aws_iam_policy_document" "ecs_tasks_assume_role" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+# Used by ECS itself to pull the image, write logs and read the DB secrets
 resource "aws_iam_role" "task_execution_role" {
-  name = "${var.environment}-task-execution-role"
-  tags = var.tags
-
-  assume_role_policy = <<EOF
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Service": [
-          "ecs-tasks.amazonaws.com"
-        ]
-      },
-      "Action": "sts:AssumeRole"
-    }
-  ]
-}
-EOF
+  name               = "${var.environment}-task-execution-role"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume_role.json
+  tags               = var.tags
 }
 
-resource "aws_iam_policy" "task_execution_policy" {
-  policy = <<EOF
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": [
-        "ecr:GetAuthorizationToken",
-        "ecr:BatchCheckLayerAvailability",
-        "ecr:GetDownloadUrlForLayer",
-        "ecr:BatchGetImage",
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-        "ssm:GetParameters",
-        "kms:Decrypt"
-      ],
-      "Resource": "*"
-    }
-  ]
-  }
-EOF
-}
-
-resource "aws_iam_role_policy_attachment" "task_execution_policy_attach" {
+resource "aws_iam_role_policy_attachment" "task_execution" {
   role       = aws_iam_role.task_execution_role.name
-  policy_arn = aws_iam_policy.task_execution_policy.arn
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-resource "aws_iam_role" "task_role" {
-  name = "${var.environment}-task-role"
-  tags = var.tags
-
-  assume_role_policy = <<EOF
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Service": [
-          "ecs-tasks.amazonaws.com"
-        ]
-      },
-      "Action": "sts:AssumeRole"
-    }
-  ]
-}
-EOF
-}
-
-resource "aws_iam_policy" "task_policy" {
-  policy = <<EOF
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": [
-        "elasticfilesystem:ClientMount",
-        "elasticfilesystem:ClientWrite",
-        "ssmmessages:CreateControlChannel",
-        "ssmmessages:CreateDataChannel",
-        "ssmmessages:OpenControlChannel",
-        "ssmmessages:OpenDataChannel"
-      ],
-      "Resource": "*"
-    }
-  ]
+data "aws_iam_policy_document" "task_execution_secrets" {
+  statement {
+    actions   = ["ssm:GetParameters"]
+    resources = [aws_ssm_parameter.db_user.arn, aws_ssm_parameter.db_password.arn]
   }
-EOF
 }
 
-resource "aws_iam_role_policy_attachment" "task_policy_attach" {
-  role       = aws_iam_role.task_role.name
-  policy_arn = aws_iam_policy.task_policy.arn
+resource "aws_iam_role_policy" "task_execution_secrets" {
+  name   = "db-secrets"
+  role   = aws_iam_role.task_execution_role.id
+  policy = data.aws_iam_policy_document.task_execution_secrets.json
+}
+
+# Used by the WordPress container: mounting EFS and ECS Exec
+resource "aws_iam_role" "task_role" {
+  name               = "${var.environment}-task-role"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume_role.json
+  tags               = var.tags
+}
+
+data "aws_iam_policy_document" "task" {
+  statement {
+    actions   = ["elasticfilesystem:ClientMount", "elasticfilesystem:ClientWrite"]
+    resources = [aws_efs_file_system.this.arn]
+  }
+
+  statement {
+    actions = [
+      "ssmmessages:CreateControlChannel",
+      "ssmmessages:CreateDataChannel",
+      "ssmmessages:OpenControlChannel",
+      "ssmmessages:OpenDataChannel",
+    ]
+    resources = ["*"] # ssmmessages has no resource-level permissions
+  }
+}
+
+resource "aws_iam_role_policy" "task" {
+  name   = "wordpress"
+  role   = aws_iam_role.task_role.id
+  policy = data.aws_iam_policy_document.task.json
 }
 
 resource "aws_ecs_cluster" "this" {
