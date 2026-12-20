@@ -69,24 +69,26 @@ resource "aws_ecs_cluster" "this" {
 
 resource "aws_security_group" "wordpress" {
   name        = "${var.environment}-wordpress"
-  description = "Fargate wordpress"
+  description = "WordPress Fargate tasks"
   vpc_id      = module.vpc.vpc_id
+  tags        = var.tags
+}
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_vpc_security_group_ingress_rule" "wordpress_from_alb" {
+  security_group_id            = aws_security_group.wordpress.id
+  description                  = "HTTP from the load balancer"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.alb.id
+}
 
-  ingress {
-    from_port       = 0
-    to_port         = 0
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id, aws_security_group.efs.id]
-  }
-
-  tags = var.tags
+# Open egress: plugin/theme updates, image pulls and AWS APIs (see .trivyignore)
+resource "aws_vpc_security_group_egress_rule" "wordpress_all" {
+  security_group_id = aws_security_group.wordpress.id
+  description       = "All outbound traffic"
+  ip_protocol       = "-1"
+  cidr_ipv4         = "0.0.0.0/0"
 }
 
 resource "aws_ecs_service" "this" {
@@ -99,7 +101,7 @@ resource "aws_ecs_service" "this" {
   enable_execute_command = true
 
   network_configuration {
-    security_groups = [aws_security_group.alb.id, aws_security_group.db.id, aws_security_group.efs.id]
+    security_groups = [aws_security_group.wordpress.id]
     subnets         = module.vpc.private_subnets
   }
 

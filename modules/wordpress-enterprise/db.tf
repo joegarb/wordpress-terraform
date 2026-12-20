@@ -43,26 +43,19 @@ resource "aws_db_subnet_group" "this" {
 }
 
 resource "aws_security_group" "db" {
-  vpc_id = module.vpc.vpc_id
-  name   = "${var.environment}-db"
-  ingress {
-    protocol  = "tcp"
-    from_port = 3306
-    to_port   = 3306
-    self      = true
-  }
+  name        = "${var.environment}-db"
+  description = "WordPress Aurora database"
+  vpc_id      = module.vpc.vpc_id
+  tags        = var.tags
+}
 
-  egress {
-    protocol    = "-1"
-    from_port   = 0
-    to_port     = 0
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  lifecycle {
-    create_before_destroy = true
-  }
-  tags = var.tags
+resource "aws_vpc_security_group_ingress_rule" "db_from_wordpress" {
+  security_group_id            = aws_security_group.db.id
+  description                  = "MySQL from WordPress tasks"
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  referenced_security_group_id = aws_security_group.wordpress.id
 }
 
 resource "random_password" "db_password" {
