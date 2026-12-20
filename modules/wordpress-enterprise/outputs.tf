@@ -10,7 +10,7 @@ output "cloudfront_distribution_id" {
 
 output "alb_dns_name" {
   description = "DNS name of the application load balancer"
-  value       = module.alb.this_lb_dns_name
+  value       = module.alb.dns_name
 }
 
 output "ecs_cluster_name" {

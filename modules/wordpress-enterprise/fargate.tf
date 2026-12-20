@@ -140,7 +140,7 @@ resource "aws_ecs_service" "this" {
   }
 
   load_balancer {
-    target_group_arn = aws_lb_target_group.this.id
+    target_group_arn = module.alb.target_groups["wordpress"].arn
     container_name   = "wordpress"
     container_port   = 80
   }
@@ -207,7 +207,7 @@ resource "aws_ecs_task_definition" "this" {
       "logDriver":"awslogs",
       "options": {
         "awslogs-group": "${aws_cloudwatch_log_group.wordpress.name}",
-        "awslogs-region": "${data.aws_region.this.name}",
+        "awslogs-region": "${data.aws_region.this.region}",
         "awslogs-stream-prefix": "app"
       }
     }
@@ -227,35 +227,6 @@ resource "aws_cloudwatch_log_group" "wordpress" {
   name              = "/${var.environment}/fg-task"
   tags              = var.tags
   retention_in_days = 1
-}
-
-resource "aws_lb_target_group" "this" {
-  name        = var.environment
-  port        = 80
-  protocol    = "HTTP"
-  target_type = "ip"
-  vpc_id      = module.vpc.vpc_id
-  health_check {
-    path    = "/"
-    matcher = "200,301,302"
-  }
-
-}
-
-resource "aws_lb_listener_rule" "wordpress" {
-  listener_arn = module.alb.https_listener_arns[0]
-  priority     = 100
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.this.arn
-  }
-
-  condition {
-    host_header {
-      values = [var.site_domain, local.alb_domain]
-    }
-  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_utilization_high" {
@@ -346,8 +317,8 @@ resource "aws_route53_record" "wordpress" {
   type    = "A"
 
   alias {
-    name                   = module.alb.this_lb_dns_name
-    zone_id                = module.alb.this_lb_zone_id
+    name                   = module.alb.dns_name
+    zone_id                = module.alb.zone_id
     evaluate_target_health = true
   }
 }

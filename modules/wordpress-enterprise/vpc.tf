@@ -9,6 +9,6 @@ module "vpc" {
   single_nat_gateway     = !var.enable_ha_nat
   one_nat_gateway_per_az = var.enable_ha_nat
   tags                   = var.tags
-  version                = "~>2.0"
+  version                = "~> 6.0"
   enable_dns_hostnames   = true
 }
