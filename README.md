@@ -52,4 +52,5 @@ Each environment and module has its own README with setup steps and variables.
   terraform -chdir=modules/wordpress-enterprise init -backend=false
   terraform -chdir=modules/wordpress-enterprise test
   ```
+- **Docs:** the input and output tables in the module READMEs are generated. After changing variables or outputs, run `for dir in modules/*/; do terraform-docs -c .terraform-docs.yml "$dir"; done`; CI fails if they're out of date.
 - **Deploy:** see the per-environment READMEs. `terraform apply` provisions billable AWS resources (Fargate, Aurora, ALB, CloudFront, NAT gateways).
