@@ -31,6 +31,12 @@ variable "enable_ha_nat" {
   default     = false
 }
 
+variable "deletion_protection" {
+  description = "Whether to protect the database and load balancer from deletion. To tear down, apply with this set to false first, then run terraform destroy."
+  type        = bool
+  default     = true
+}
+
 variable "tags" {
   description = "AWS Tags to add to all resources created (where possible); see https://aws.amazon.com/answers/account-management/aws-tagging-strategies/"
   type        = map(any)

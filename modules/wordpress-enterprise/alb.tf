@@ -46,14 +46,13 @@ module "alb" {
   source  = "terraform-aws-modules/alb/aws"
   version = "~> 10.0"
 
-  name                  = var.environment
-  load_balancer_type    = "application"
-  vpc_id                = module.vpc.vpc_id
-  subnets               = module.vpc.public_subnets
-  create_security_group = false
-  security_groups       = [aws_security_group.alb.id]
-  # This is a disposable reference stack; turn on for a real production site
-  enable_deletion_protection = false
+  name                       = var.environment
+  load_balancer_type         = "application"
+  vpc_id                     = module.vpc.vpc_id
+  subnets                    = module.vpc.public_subnets
+  create_security_group      = false
+  security_groups            = [aws_security_group.alb.id]
+  enable_deletion_protection = var.deletion_protection
 
   listeners = {
     https = {
