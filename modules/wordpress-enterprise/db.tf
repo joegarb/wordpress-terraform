@@ -36,6 +36,8 @@ resource "aws_rds_cluster_instance" "this" {
   instance_class     = "db.serverless"
   engine             = aws_rds_cluster.this.engine
   engine_version     = aws_rds_cluster.this.engine_version
+
+  performance_insights_enabled = true # 7 days of history is free
 }
 
 resource "aws_db_subnet_group" "this" {
