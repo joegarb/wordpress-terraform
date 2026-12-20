@@ -14,7 +14,8 @@ resource "aws_rds_cluster" "this" {
   database_name           = "wordpress"
   master_username         = var.db_username
   master_password         = var.db_password != null ? var.db_password : random_password.db_password.result
-  backup_retention_period = 1
+  backup_retention_period = 7
+  storage_encrypted       = true
   preferred_backup_window = "07:00-09:00"
   serverlessv2_scaling_configuration {
     min_capacity = var.db_min_capacity

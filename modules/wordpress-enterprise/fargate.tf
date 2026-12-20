@@ -42,7 +42,7 @@ resource "aws_iam_role" "task_role" {
 
 data "aws_iam_policy_document" "task" {
   statement {
-    actions   = ["elasticfilesystem:ClientMount", "elasticfilesystem:ClientWrite"]
+    actions   = ["elasticfilesystem:ClientMount", "elasticfilesystem:ClientWrite", "elasticfilesystem:ClientRootAccess"]
     resources = [aws_efs_file_system.this.arn]
   }
 
@@ -161,7 +161,11 @@ resource "aws_ecs_task_definition" "this" {
   volume {
     name = "efs"
     efs_volume_configuration {
-      file_system_id = aws_efs_file_system.this.id
+      file_system_id     = aws_efs_file_system.this.id
+      transit_encryption = "ENABLED"
+      authorization_config {
+        iam = "ENABLED"
+      }
     }
   }
 }
@@ -169,7 +173,7 @@ resource "aws_ecs_task_definition" "this" {
 resource "aws_cloudwatch_log_group" "wordpress" {
   name              = "/${var.environment}/fg-task"
   tags              = var.tags
-  retention_in_days = 1
+  retention_in_days = 30
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_utilization_high" {
