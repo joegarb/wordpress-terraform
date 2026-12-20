@@ -52,7 +52,7 @@ variable "tags" {
 }
 
 variable "image" {
-  description = "Docker image for WordPress"
+  description = "Docker image for WordPress. Must support arm64, as the tasks run on Graviton."
   type        = string
   default     = "wordpress"
 }
