@@ -46,4 +46,10 @@ Each environment and module has its own README with setup steps and variables.
   ```
 
   This is what CI runs, alongside `tflint` and a [Trivy](https://trivy.dev) security scan. Both fail the build on new findings.
+- **Test:** each module has plan-only tests with mocked providers, so they also need no AWS credentials:
+
+  ```bash
+  terraform -chdir=modules/wordpress-enterprise init -backend=false
+  terraform -chdir=modules/wordpress-enterprise test
+  ```
 - **Deploy:** see the per-environment READMEs. `terraform apply` provisions billable AWS resources (Fargate, Aurora, ALB, CloudFront, NAT gateways).
