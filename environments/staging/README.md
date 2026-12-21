@@ -1,17 +1,15 @@
-# Staging environments 
+# Staging environment
 
-Staging environments running on individual WordPress all-in-one EC2 instances.
+Staging WordPress environment running on a single EC2 instance.
 
 ## Terraform setup
 
 ### Initialize
 
-Navigate into one of the individual staging environment folders, such as `staging1`.
-
-State is kept in S3; set up the bucket and `backend.hcl` first (see [Remote state](../../README.md#remote-state)). If you copied `staging1` to make another environment, change the backend `key` in its `terraform.tf` first, or it will share staging1's state. Then:
+State is kept in S3; set up the bucket and `backend.hcl` first (see [Remote state](../../README.md#remote-state)). Then:
 
 ```
-terraform init -backend-config=../../../backend.hcl
+terraform init -backend-config=../../backend.hcl
 ```
 
 ### Create environment
@@ -29,6 +27,27 @@ terraform apply
 terraform destroy
 ```
 
+### More than one staging environment
+
+Each extra staging environment is a [workspace](https://developer.hashicorp.com/terraform/language/state/workspaces): this same folder, with its own state.
+
+The steps above use the `default` workspace, which is the main staging environment. To add another, create a workspace and a tfvars file for it (with at least its own `site_domain`), then pass that file to every plan, apply and destroy in that workspace:
+
+```
+terraform workspace new staging2
+terraform apply -var-file=staging2.tfvars
+```
+
+Its resources are named after the workspace (`staging2-...`), so environments can't collide.
+
+Nothing in the folder shows which workspace is selected, so check before applying:
+
+```
+terraform workspace show            # the selected workspace
+terraform workspace list            # all of them
+terraform workspace select default  # back to the main staging environment
+```
+
 ## More information
 
-See `/modules/wordpress-all-in-one/README.md` for more details.
+See the [wordpress-ec2 module README](../../modules/wordpress-ec2/README.md) for more details.

@@ -1,5 +1,5 @@
 module "environment" {
-  source = "../../modules/wordpress-enterprise"
+  source = "../../modules/wordpress-fargate"
 
   providers = {
     aws           = aws

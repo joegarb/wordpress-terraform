@@ -4,7 +4,7 @@ terraform {
 
   # bucket and region come from backend.hcl; see the root README
   backend "s3" {
-    key          = "staging1/terraform.tfstate"
+    key          = "staging/terraform.tfstate"
     use_lockfile = true
     encrypt      = true
   }

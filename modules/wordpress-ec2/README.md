@@ -1,4 +1,4 @@
-# WordPress All-in-One EC2
+# WordPress on EC2
 
 WordPress and MySQL on a single EC2 using docker compose, suitable for a dev or staging environment only. SSL and SFTP are included, as well as support for using private docker images from ECR. Also, scheduled downtime for cost savings when not in use.
 

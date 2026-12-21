@@ -4,7 +4,7 @@
 # the unrestricted-egress finding rather than maintain an impractical CIDR allowlist.
 AVD-AWS-0104
 
-# Production (wordpress-enterprise) findings accepted to keep this reference stack cheap;
+# Production (wordpress-fargate) findings accepted to keep this reference stack cheap;
 # each would add a monthly cost that a real production site should weigh up.
 # CloudFront access logs (needs an S3 bucket and log storage)
 AVD-AWS-0010
