@@ -6,6 +6,10 @@ Originally based on https://github.com/futurice/terraform-examples/tree/master/a
 
 ## Features
 
+### Shared WordPress files
+
+All of `/var/www/html` is on EFS, so the site can be managed from wp-admin as usual: plugin, theme and core updates and media uploads are seen by every task.
+
 ### DNS and certificates
 
 The site is served by CloudFront at `site_domain`, and CloudFront reaches the load balancer at `alb_domain` (default `origin.<site_domain>`). Both names need to be in the Route 53 hosted zone given by `hosted_zone_name` (default: the apex domain of `site_domain`). ACM certificates are created and validated automatically. By default the load balancer only accepts traffic from CloudFront; set `enable_direct_alb_access = true` to reach it directly at `alb_domain`, e.g. to debug around CloudFront.
