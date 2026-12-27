@@ -2,9 +2,9 @@
 
 Modular Terraform for running a WordPress site on AWS, with separate production and staging environments on different infrastructure tiers.
 
-## Environments
+In production, the WordPress files live on EFS, shared by every task, rather than being baked into the image. This is so that the site behaves like ordinary WordPress, and someone who knows WordPress but not this infrastructure can manage it from wp-admin, installing and updating plugins, themes and core as usual.
 
-Production and staging use different infrastructure tiers to save cost. The tradeoff is that staging isn't a faithful copy of production.
+## Environments
 
 - **Production — [`wordpress-fargate`](modules/wordpress-fargate)**: a highly-available, containerized stack (diagram below).
 - **Staging — [`wordpress-ec2`](modules/wordpress-ec2)**: a single EC2 instance running WordPress via docker-compose, with scheduled stop/start to save money while idle.
