@@ -4,7 +4,8 @@ locals {
 }
 
 module "environment" {
-  source = "../../modules/wordpress-ec2"
+  source  = "joegarb/wordpress-ec2/aws"
+  version = "1.0.0"
 
   site_domain             = var.site_domain
   hosted_zone_name        = var.hosted_zone_name

@@ -34,4 +34,4 @@ Destroying the database leaves a final snapshot, which you can delete once you n
 
 ## More information
 
-See the [wordpress-fargate module README](../../modules/wordpress-fargate/README.md) for more details.
+See the [wordpress-fargate module](https://registry.terraform.io/modules/joegarb/wordpress-fargate/aws) for more details.

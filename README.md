@@ -1,13 +1,13 @@
 # WordPress on AWS
 
-Modular Terraform for running a WordPress site on AWS, with separate production and staging environments on different infrastructure tiers.
+Terraform for running a WordPress site on AWS, with separate production and staging environments on different infrastructure tiers. The environments use two modules published on the Terraform Registry.
 
 In production, the WordPress files live on EFS, shared by every task, rather than being baked into the image. This is so that the site behaves like ordinary WordPress, and someone who knows WordPress but not this infrastructure can manage it from wp-admin, installing and updating plugins, themes and core as usual.
 
 ## Environments
 
-- **Production — [`wordpress-fargate`](modules/wordpress-fargate)**: a highly-available, containerized stack (diagram below).
-- **Staging — [`wordpress-ec2`](modules/wordpress-ec2)**: a single EC2 instance running WordPress via docker-compose, with scheduled stop/start to save money while idle.
+- **Production — [`wordpress-fargate`](https://registry.terraform.io/modules/joegarb/wordpress-fargate/aws)** ([source](https://github.com/joegarb/terraform-aws-wordpress-fargate)): a highly-available, containerized stack (diagram below).
+- **Staging — [`wordpress-ec2`](https://registry.terraform.io/modules/joegarb/wordpress-ec2/aws)** ([source](https://github.com/joegarb/terraform-aws-wordpress-ec2)): a single EC2 instance running WordPress via docker-compose, with scheduled stop/start to save money while idle.
 
 ## Production architecture
 
@@ -35,13 +35,7 @@ flowchart TB
   ```
 
   This is what CI runs, alongside `tflint` and a [Trivy](https://trivy.dev) security scan. Both fail the build on new findings.
-- **Test:** each module has plan-only tests with mocked providers, so they also need no AWS credentials:
-
-  ```bash
-  terraform -chdir=modules/wordpress-fargate init -backend=false
-  terraform -chdir=modules/wordpress-fargate test
-  ```
-- **Docs:** the input and output tables in the module READMEs are generated. After changing variables or outputs, run `for dir in modules/*/; do terraform-docs -c .terraform-docs.yml "$dir"; done`; CI fails if they're out of date.
+- **Module changes:** the modules live in their own repos, with their tests. To try an unreleased change here, point an environment's `source` at a local checkout (e.g. `../../../terraform-aws-wordpress-fargate`) and drop `version`, then switch back once it's released.
 - **Deploy:** see the per-environment READMEs. `terraform apply` provisions billable AWS resources (Fargate, Aurora, ALB, CloudFront, NAT gateways).
 
 ## Remote state

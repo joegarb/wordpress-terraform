@@ -50,4 +50,4 @@ terraform workspace select default  # back to the main staging environment
 
 ## More information
 
-See the [wordpress-ec2 module README](../../modules/wordpress-ec2/README.md) for more details.
+See the [wordpress-ec2 module](https://registry.terraform.io/modules/joegarb/wordpress-ec2/aws) for more details.
