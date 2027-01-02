@@ -41,8 +41,6 @@ terraform.rc
 
 # End of https://www.toptal.com/developers/gitignore/api/terraform
 
-# Lock files belong to root modules (environments), not reusable modules
-modules/**/.terraform.lock.hcl
 
 # Per-user remote state settings (see backend.hcl.example)
 backend.hcl
