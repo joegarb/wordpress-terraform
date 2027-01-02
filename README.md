@@ -1,6 +1,6 @@
-# WordPress on AWS
+# WordPress on AWS: example deployment
 
-Terraform for running a WordPress site on AWS, with separate production and staging environments on different infrastructure tiers. The environments use two modules published on the Terraform Registry.
+A working example of deploying WordPress on AWS with two Terraform modules published on the Terraform Registry: production on [`wordpress-fargate`](https://registry.terraform.io/modules/joegarb/wordpress-fargate/aws) and staging on [`wordpress-ec2`](https://registry.terraform.io/modules/joegarb/wordpress-ec2/aws). The module code lives in its own repos; this repo holds the environments that use them, on different infrastructure tiers to save cost.
 
 In production, the WordPress files live on EFS, shared by every task, rather than being baked into the image. This is so that the site behaves like ordinary WordPress, and someone who knows WordPress but not this infrastructure can manage it from wp-admin, installing and updating plugins, themes and core as usual.
 
